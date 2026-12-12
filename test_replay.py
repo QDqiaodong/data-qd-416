@@ -31,6 +31,16 @@ class LogicTests(unittest.TestCase):
         outcome = self.sampler.open_replay({'op': 'replay', **fields})
         if isinstance(outcome, tuple) and outcome[0] == 'ready':
             self.feeds.append(outcome[1])
+            # Present the mmap-backed snapshot as the same four compact arrays
+            # the assertions below iterate, bounded by the written length.
+            snapshot = outcome[2]
+            length = snapshot['length']
+            return ('ready', outcome[1], (
+                snapshot['indexes'][:length],
+                snapshot['shared'][:length],
+                snapshot['left'][:length],
+                snapshot['right'][:length],
+            ))
         return outcome
 
     def test_invalid_parameter_shapes(self):
